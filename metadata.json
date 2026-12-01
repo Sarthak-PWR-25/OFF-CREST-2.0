@@ -1,0 +1,6 @@
+{
+  "name": "OFF CREST",
+  "description": "Official streetwear storefront redesign concept for OFF CREST — built at the intersection of comic ink, motorsport culture, and heavyweight apparel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
