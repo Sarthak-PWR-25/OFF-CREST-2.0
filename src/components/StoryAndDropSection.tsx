@@ -43,31 +43,32 @@ export const StoryAndDropSection: React.FC<StoryAndDropSectionProps> = ({
 
   return (
     <>
-      {/* Contrast Editorial Interlude: Stark Off-White Canvas (#F5F5F5) with Obsidian Ink */}
-      <section id="story" className="py-20 lg:py-28 bg-[#F5F5F5] text-[#080808] border-y border-black/10">
+      {/* Contrast Editorial Interlude: Dark in Light Mode, Off-White in Dark Mode */}
+      <section
+        id="story"
+        className="py-20 lg:py-28 bg-[#080808] text-[#F5F5F5] dark:bg-[#F5F5F5] dark:text-[#080808] border-y border-white/10 dark:border-black/10 transition-colors duration-200"
+      >
         <div className="max-w-[1440px] mx-auto px-6 lg:px-12">
-          {/* Asymmetrical Editorial Header */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-14">
             <div className="lg:col-span-7">
-              <p className="text-xs font-mono tracking-[0.14em] text-[#FF2323] font-semibold mb-3">
+              <p className="text-xs font-mono tracking-[0.14em] text-[#A1A1A1] dark:text-[#525252] mb-3">
                 BRAND MANIFESTO · IN-HOUSE UNIVERSE
               </p>
               <h2
-                className="font-display text-5xl sm:text-6xl lg:text-7xl tracking-wide text-[#080808] leading-[0.88]"
+                className="font-display text-5xl sm:text-6xl lg:text-7xl tracking-wide text-[#F5F5F5] dark:text-[#080808] leading-[0.88]"
                 style={{ textWrap: 'balance' }}
               >
                 Built at the Intersection of Ink &amp; Horsepower
               </h2>
             </div>
             <div className="lg:col-span-5">
-              <p className="text-base text-[#3F3F46] leading-relaxed">
+              <p className="text-base text-[#A1A1A1] dark:text-[#3F3F46] leading-relaxed">
                 OFF CREST was founded in rebellion against disposable pop-culture merch. Every comic panel, halftone
                 pattern, and garment block is drafted from scratch inside our own workshop.
               </p>
             </div>
           </div>
 
-          {/* Asymmetrical 7 / 5 Visual + Numbered Craft Pillars */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-stretch">
             <motion.div
               initial={{ opacity: 0, y: 18 }}
@@ -93,11 +94,13 @@ export const StoryAndDropSection: React.FC<StoryAndDropSectionProps> = ({
               </div>
             </motion.div>
 
-            <div className="lg:col-span-5 flex flex-col justify-between divide-y divide-black/12 border-y border-black/12">
+            <div className="lg:col-span-5 flex flex-col justify-between divide-y divide-white/12 dark:divide-black/12 border-y border-white/12 dark:border-black/12">
               <div className="py-7 first:pt-4">
                 <span className="font-mono text-xs text-[#FF2323] font-semibold block mb-2">01</span>
-                <h3 className="text-xl font-semibold text-[#080808] mb-2">Original Comic-Panel Ink</h3>
-                <p className="text-sm text-[#3F3F46] leading-relaxed">
+                <h3 className="text-xl font-semibold text-[#F5F5F5] dark:text-[#080808] mb-2">
+                  Original Comic-Panel Ink
+                </h3>
+                <p className="text-sm text-[#A1A1A1] dark:text-[#3F3F46] leading-relaxed">
                   Every halftone dot and motion line is hand-inked in-house and cured via multi-pass discharge ink so
                   graphics breathe with the cotton instead of cracking.
                 </p>
@@ -105,8 +108,10 @@ export const StoryAndDropSection: React.FC<StoryAndDropSectionProps> = ({
 
               <div className="py-7">
                 <span className="font-mono text-xs text-[#FF2323] font-semibold block mb-2">02</span>
-                <h3 className="text-xl font-semibold text-[#080808] mb-2">Heavyweight Cut Architecture</h3>
-                <p className="text-sm text-[#3F3F46] leading-relaxed">
+                <h3 className="text-xl font-semibold text-[#F5F5F5] dark:text-[#080808] mb-2">
+                  Heavyweight Cut Architecture
+                </h3>
+                <p className="text-sm text-[#A1A1A1] dark:text-[#3F3F46] leading-relaxed">
                   Custom-milled 280 GSM combed jersey and 460 GSM loopback French terry drafted with drop-shoulder
                   proportion and twin-needle paddock seams.
                 </p>
@@ -114,8 +119,10 @@ export const StoryAndDropSection: React.FC<StoryAndDropSectionProps> = ({
 
               <div className="py-7 last:pb-4">
                 <span className="font-mono text-xs text-[#FF2323] font-semibold block mb-2">03</span>
-                <h3 className="text-xl font-semibold text-[#080808] mb-2">Numbered Small-Batch Drops</h3>
-                <p className="text-sm text-[#3F3F46] leading-relaxed">
+                <h3 className="text-xl font-semibold text-[#F5F5F5] dark:text-[#080808] mb-2">
+                  Numbered Small-Batch Drops
+                </h3>
+                <p className="text-sm text-[#A1A1A1] dark:text-[#3F3F46] leading-relaxed">
                   Zero mass restocks or artificial flash-sale gimmicks. Each seasonal release carries transparent
                   release timing and collectible garment serialing.
                 </p>
@@ -125,13 +132,15 @@ export const StoryAndDropSection: React.FC<StoryAndDropSectionProps> = ({
         </div>
       </section>
 
-      {/* Dark Capsule 05 Release & Staggered Community Lookbook */}
-      <section id="drops" className="py-20 lg:py-28 border-b border-white/10 bg-[#0A0A0A]">
+      {/* Capsule 05 Release & Staggered Community Lookbook */}
+      <section
+        id="drops"
+        className="py-20 lg:py-28 border-b border-black/10 dark:border-white/10 bg-[#EAEAEA] dark:bg-[#0A0A0A] transition-colors duration-200"
+      >
         <div className="max-w-[1440px] mx-auto px-6 lg:px-12 space-y-24">
-          {/* Open-Canvas Launch Schedule + Waitlist */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pb-16 border-b border-white/10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pb-16 border-b border-black/10 dark:border-white/10">
             <div className="lg:col-span-6">
-              <div className="flex items-center gap-2.5 text-xs font-mono tracking-wider text-[#A1A1A1] mb-4">
+              <div className="flex items-center gap-2.5 text-xs font-mono tracking-wider text-[#525252] dark:text-[#A1A1A1] mb-4">
                 <span className="text-[#FF2323] font-semibold">NEXT RELEASE</span>
                 <span aria-hidden="true">/</span>
                 <span>CAPSULE 05: NIGHT TELEMETRY</span>
@@ -140,18 +149,18 @@ export const StoryAndDropSection: React.FC<StoryAndDropSectionProps> = ({
               </div>
 
               <h2
-                className="font-display text-5xl sm:text-6xl tracking-wide text-[#F5F5F5] leading-[0.92] mb-5"
+                className="font-display text-5xl sm:text-6xl tracking-wide text-[#080808] dark:text-[#F5F5F5] leading-[0.92] mb-5"
                 style={{ textWrap: 'balance' }}
               >
                 Private Grid Access Before Public Launch
               </h2>
-              <p className="text-sm sm:text-base text-[#A1A1A1] max-w-lg leading-relaxed mb-8">
+              <p className="text-sm sm:text-base text-[#525252] dark:text-[#A1A1A1] max-w-lg leading-relaxed mb-8">
                 Capsule 05 introduces waxed motorsport pit coats, heavy comic knitwear, and numbered ceramic garage
                 trays. Reserve your 24-hour early access dispatch below.
               </p>
 
               {waitlistStatus === 'submitted' ? (
-                <div className="inline-flex items-center gap-3 py-3 border-b border-[#FF2323] text-sm text-[#F5F5F5]">
+                <div className="inline-flex items-center gap-3 py-3 border-b border-[#FF2323] text-sm text-[#080808] dark:text-[#F5F5F5]">
                   <CheckCircle2 className="w-4 h-4 text-[#FF2323] shrink-0" aria-hidden="true" />
                   <span>
                     Confirmed for <span className="font-mono">{waitlistEmail}</span> — early access dispatch locked.
@@ -166,7 +175,7 @@ export const StoryAndDropSection: React.FC<StoryAndDropSectionProps> = ({
                       onChange={(e) => setWaitlistEmail(e.target.value)}
                       placeholder="you@domain.com"
                       aria-label="Email address for Drop 05 early access"
-                      className="flex-1 px-0 py-3 bg-transparent border-b border-white/25 text-sm text-[#F5F5F5] placeholder:text-[#A1A1A1] focus:outline-none focus:border-[#FF2323]"
+                      className="flex-1 px-0 py-3 bg-transparent border-b border-black/25 dark:border-white/25 text-sm text-[#080808] dark:text-[#F5F5F5] placeholder:text-[#525252] dark:placeholder:text-[#A1A1A1] focus:outline-none focus:border-[#FF2323]"
                     />
                     <button
                       type="submit"
@@ -181,8 +190,7 @@ export const StoryAndDropSection: React.FC<StoryAndDropSectionProps> = ({
               )}
             </div>
 
-            {/* Oversized Architectural Tabular Countdown */}
-            <div className="lg:col-span-6 grid grid-cols-4 border-t border-b border-white/12 divide-x divide-white/12">
+            <div className="lg:col-span-6 grid grid-cols-4 border-t border-b border-black/15 dark:border-white/12 divide-x divide-black/15 dark:divide-white/12">
               {[
                 { label: 'DAYS', value: pad(days) },
                 { label: 'HOURS', value: pad(hours) },
@@ -190,10 +198,10 @@ export const StoryAndDropSection: React.FC<StoryAndDropSectionProps> = ({
                 { label: 'SECS', value: pad(seconds) },
               ].map((unit) => (
                 <div key={unit.label} className="py-6 sm:py-8 px-3 text-center">
-                  <span className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#F5F5F5] tabular-nums leading-none block">
+                  <span className="font-display text-5xl sm:text-6xl lg:text-7xl text-[#080808] dark:text-[#F5F5F5] tabular-nums leading-none block">
                     {unit.value}
                   </span>
-                  <span className="text-[11px] font-mono tracking-widest text-[#A1A1A1] mt-2 block">
+                  <span className="text-[11px] font-mono tracking-widest text-[#525252] dark:text-[#A1A1A1] mt-2 block">
                     {unit.label}
                   </span>
                 </div>
@@ -205,14 +213,16 @@ export const StoryAndDropSection: React.FC<StoryAndDropSectionProps> = ({
           <div>
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
               <div>
-                <p className="text-xs font-mono tracking-[0.14em] text-[#FF2323] mb-2">
+                <p className="text-xs font-mono tracking-[0.14em] text-[#525252] dark:text-[#A1A1A1] mb-2">
                   COMMUNITY ARCHIVE · @OFFCREST.SHOP
                 </p>
-                <h3 className="font-display text-4xl sm:text-5xl tracking-wide text-[#F5F5F5] leading-none">
+                <h3 className="font-display text-4xl sm:text-5xl tracking-wide text-[#080808] dark:text-[#F5F5F5] leading-none">
                   Worn on the Street &amp; Paddock
                 </h3>
               </div>
-              <p className="text-xs font-mono text-[#A1A1A1]">SELECT ANY LOOK TO INSPECT GARMENT SPECS</p>
+              <p className="text-xs font-mono text-[#525252] dark:text-[#A1A1A1]">
+                SELECT ANY LOOK TO INSPECT GARMENT SPECS
+              </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 items-start">
@@ -237,13 +247,13 @@ export const StoryAndDropSection: React.FC<StoryAndDropSectionProps> = ({
                         <ArrowUpRight className="w-3.5 h-3.5 text-[#FF2323]" aria-hidden="true" />
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-xs font-mono text-[#A1A1A1] pb-2 mb-2 border-b border-white/10">
-                      <span className="text-[#F5F5F5]">{entry.handle}</span>
+                    <div className="flex items-center justify-between text-xs font-mono text-[#525252] dark:text-[#A1A1A1] pb-2 mb-2 border-b border-black/12 dark:border-white/10">
+                      <span className="text-[#080808] dark:text-[#F5F5F5] font-medium">{entry.handle}</span>
                       <span className="tabular-nums">
                         {entry.heightCm} CM · {entry.wornSize}
                       </span>
                     </div>
-                    <p className="text-xs text-[#A1A1A1] leading-relaxed">{entry.caption}</p>
+                    <p className="text-xs text-[#525252] dark:text-[#A1A1A1] leading-relaxed">{entry.caption}</p>
                   </button>
                 );
               })}

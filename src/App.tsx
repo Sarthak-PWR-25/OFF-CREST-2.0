@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Check } from 'lucide-react';
 import { PRODUCTS, SEED_ORDERS, GarmentSize, OrderRecord, Product } from './data/catalog';
 import { Header } from './components/Header';
@@ -11,15 +11,24 @@ import { CartDrawer, CartItem } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 
 export default function App() {
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cartItems, setCartItems] = useState<CartItem[]>([
     { product: PRODUCTS[0], size: 'L', quantity: 1 },
   ]);
   const [cartOpen, setCartOpen] = useState(false);
   const [orders, setOrders] = useState<OrderRecord[]>(SEED_ORDERS);
-  const [supportTab, setSupportTab] = useState<SupportTab>('fit');
+  const [supportTab, setSupportTab] = useState<SupportTab>('matrix');
   const [highlightedOrderNumber, setHighlightedOrderNumber] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -39,7 +48,7 @@ export default function App() {
         }
         return [...prev, { product, size, quantity: 1 }];
       });
-      showToast(`Added ${product.name} (${size}) to Bag`);
+      showToast(`Added ${product.name} (${size}) to Cart`);
     },
     [showToast]
   );
@@ -76,17 +85,21 @@ export default function App() {
   const totalBagCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <div className="min-h-screen bg-[#080808] text-[#F5F5F5] flex flex-col">
-      <Header cartCount={totalBagCount} onOpenCart={() => setCartOpen(true)} />
+    <div className="min-h-screen bg-[#F5F5F5] text-[#080808] dark:bg-[#080808] dark:text-[#F5F5F5] flex flex-col transition-colors duration-200">
+      <Header
+        cartCount={totalBagCount}
+        onOpenCart={() => setCartOpen(true)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
 
       <main className="flex-1">
-        <HeroSection onOpenFitFinder={() => jumpToSupport('fit')} />
+        <HeroSection />
 
         <CollectionSection
           products={PRODUCTS}
           onSelectProduct={setSelectedProduct}
           onQuickAdd={handleAddToBag}
-          onOpenFitFinder={() => jumpToSupport('fit')}
         />
 
         <StoryAndDropSection
@@ -99,7 +112,6 @@ export default function App() {
           onTabChange={setSupportTab}
           products={PRODUCTS}
           orders={orders}
-          onSelectProduct={setSelectedProduct}
           highlightedOrderNumber={highlightedOrderNumber}
         />
       </main>
@@ -110,7 +122,6 @@ export default function App() {
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}
         onAddToBag={handleAddToBag}
-        onOpenFitFinder={() => jumpToSupport('fit')}
       />
 
       <CartDrawer
@@ -126,12 +137,12 @@ export default function App() {
         }}
       />
 
-      {/* Non-intrusive Add-to-Bag Feedback Toast */}
+      {/* Non-intrusive Add-to-Cart Feedback Toast */}
       {toastMessage && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 bg-[#111111] border border-white/20 shadow-2xl text-sm text-[#F5F5F5]"
+          className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 bg-[#FFFFFF] dark:bg-[#111111] border border-black/20 dark:border-white/20 text-sm text-[#080808] dark:text-[#F5F5F5]"
         >
           <Check className="w-4 h-4 text-[#FF2323] shrink-0" aria-hidden="true" />
           <span>{toastMessage}</span>
@@ -140,7 +151,7 @@ export default function App() {
             onClick={() => setCartOpen(true)}
             className="ml-2 text-xs font-mono uppercase tracking-wider text-[#FF2323] hover:underline cursor-pointer"
           >
-            Open Bag
+            Open Cart
           </button>
         </div>
       )}

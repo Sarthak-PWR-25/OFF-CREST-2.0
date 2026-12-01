@@ -41,7 +41,7 @@ export const TechnicalGarmentPlate: React.FC<TechnicalGarmentPlateProps> = ({
       {type === 'cargo' && (
         <svg
           viewBox="0 0 260 200"
-          className="relative z-10 w-[72%] h-[78%] drop-shadow-[0_12px_24px_rgba(0,0,0,0.65)]"
+          className="relative z-10 w-[72%] h-[78%]"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           role="img"
@@ -79,7 +79,7 @@ export const TechnicalGarmentPlate: React.FC<TechnicalGarmentPlateProps> = ({
       {type === 'cap' && (
         <svg
           viewBox="0 0 260 200"
-          className="relative z-10 w-[72%] h-[78%] drop-shadow-[0_12px_24px_rgba(0,0,0,0.65)]"
+          className="relative z-10 w-[72%] h-[78%]"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           role="img"

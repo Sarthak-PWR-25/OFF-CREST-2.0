@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Bebas Neue", sans-serif;
@@ -14,19 +15,14 @@
 
 @layer base {
   html {
-    background-color: #080808;
-    color: #F5F5F5;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #080808;
-    color: #F5F5F5;
     overflow-x: hidden;
   }
 
-  /* Tabular numerals for prices, sizing matrices, and timers */
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }

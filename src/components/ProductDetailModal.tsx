@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Ruler, Check, ShieldCheck, Layers } from 'lucide-react';
+import { X, Check, ShieldCheck, Layers } from 'lucide-react';
 import { GarmentSize, Product } from '../data/catalog';
 import { TechnicalGarmentPlate } from './TechnicalGarmentPlate';
 
@@ -7,7 +7,6 @@ interface ProductDetailModalProps {
   product: Product | null;
   onClose: () => void;
   onAddToBag: (product: Product, size: GarmentSize) => void;
-  onOpenFitFinder: () => void;
 }
 
 type GalleryView = 'studio' | 'blueprint' | 'craft';
@@ -16,7 +15,6 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   product,
   onClose,
   onAddToBag,
-  onOpenFitFinder,
 }) => {
   const [selectedSize, setSelectedSize] = useState<GarmentSize>('L');
   const [activeView, setActiveView] = useState<GalleryView>('studio');
@@ -62,18 +60,18 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pdp-title"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-5xl bg-[#0A0A0A] border border-white/15 overflow-hidden my-auto"
+        className="w-full max-w-5xl bg-[#F5F5F5] dark:bg-[#0A0A0A] text-[#080808] dark:text-[#F5F5F5] border border-black/15 dark:border-white/15 overflow-hidden my-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-6 py-4 bg-[#111111] border-b border-white/10">
-          <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1A1]">
+        <div className="flex items-center justify-between px-6 py-4 bg-[#EAEAEA] dark:bg-[#111111] border-b border-black/10 dark:border-white/10">
+          <div className="flex items-center gap-2 text-xs font-mono text-[#525252] dark:text-[#A1A1A1]">
             <span>{product.sku}</span>
             <span aria-hidden="true">/</span>
             <span>{product.category.toUpperCase()}</span>
@@ -82,7 +80,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close product detail view"
-            className="p-1.5 text-[#A1A1A1] hover:text-[#F5F5F5] transition-colors cursor-pointer"
+            className="p-1.5 text-[#525252] dark:text-[#A1A1A1] hover:text-[#080808] dark:hover:text-[#F5F5F5] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -90,7 +88,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Left Column: Multi-View Gallery */}
-          <div className="lg:col-span-6 p-6 bg-[#0E0E0E] border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between gap-4">
+          <div className="lg:col-span-6 p-6 bg-[#EFEFEF] dark:bg-[#0E0E0E] border-b lg:border-b-0 lg:border-r border-black/10 dark:border-white/10 flex flex-col justify-between gap-4">
             <div className="aspect-[4/3] w-full bg-[#141414] overflow-hidden">
               {activeView === 'studio' && product.image ? (
                 <img
@@ -106,7 +104,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   specLabel={product.fitProfile}
                 />
               ) : (
-                <div className="w-full h-full p-6 sm:p-8 flex flex-col justify-between bg-[#141414]">
+                <div className="w-full h-full p-6 sm:p-8 flex flex-col justify-between bg-[#141414] text-[#F5F5F5]">
                   <div>
                     <p className="text-xs font-mono text-[#FF2323] mb-2">MATERIAL &amp; PRINT SPEC</p>
                     <h4 className="font-display text-3xl text-[#F5F5F5] mb-4">{product.gsmOrSpec}</h4>
@@ -133,8 +131,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   onClick={() => setActiveView('studio')}
                   className={`py-2.5 px-3 text-xs font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
                     activeView === 'studio'
-                      ? 'bg-[#F5F5F5] text-[#080808] border-[#F5F5F5]'
-                      : 'bg-transparent text-[#A1A1A1] border-white/12 hover:text-[#F5F5F5]'
+                      ? 'bg-[#080808] text-[#F5F5F5] border-[#080808] dark:bg-[#F5F5F5] dark:text-[#080808] dark:border-[#F5F5F5]'
+                      : 'bg-transparent text-[#525252] dark:text-[#A1A1A1] border-black/15 dark:border-white/12 hover:text-[#080808] dark:hover:text-[#F5F5F5]'
                   }`}
                 >
                   Studio
@@ -145,8 +143,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 onClick={() => setActiveView('blueprint')}
                 className={`py-2.5 px-3 text-xs font-mono uppercase tracking-wider border transition-colors cursor-pointer ${
                   activeView === 'blueprint'
-                    ? 'bg-[#F5F5F5] text-[#080808] border-[#F5F5F5]'
-                    : 'bg-transparent text-[#A1A1A1] border-white/12 hover:text-[#F5F5F5]'
+                    ? 'bg-[#080808] text-[#F5F5F5] border-[#080808] dark:bg-[#F5F5F5] dark:text-[#080808] dark:border-[#F5F5F5]'
+                    : 'bg-transparent text-[#525252] dark:text-[#A1A1A1] border-black/15 dark:border-white/12 hover:text-[#080808] dark:hover:text-[#F5F5F5]'
                 }`}
               >
                 Blueprint
@@ -156,8 +154,8 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 onClick={() => setActiveView('craft')}
                 className={`py-2.5 px-3 text-xs font-mono uppercase tracking-wider border transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
                   activeView === 'craft'
-                    ? 'bg-[#F5F5F5] text-[#080808] border-[#F5F5F5]'
-                    : 'bg-transparent text-[#A1A1A1] border-white/12 hover:text-[#F5F5F5]'
+                    ? 'bg-[#080808] text-[#F5F5F5] border-[#080808] dark:bg-[#F5F5F5] dark:text-[#080808] dark:border-[#F5F5F5]'
+                    : 'bg-transparent text-[#525252] dark:text-[#A1A1A1] border-black/15 dark:border-white/12 hover:text-[#080808] dark:hover:text-[#F5F5F5]'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" aria-hidden="true" />
@@ -169,39 +167,31 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
           {/* Right Column: Contiguous Purchase Module */}
           <div className="lg:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 text-xs font-mono text-[#A1A1A1] mb-2">
-                <span className="text-[#FF2323] font-medium">{product.tag.toUpperCase()}</span>
+              <div className="flex items-center gap-2 text-xs font-mono text-[#525252] dark:text-[#A1A1A1] mb-2">
+                <span className="text-[#FF2323] font-semibold">{product.tag.toUpperCase()}</span>
                 <span aria-hidden="true">/</span>
                 <span>{product.colorway}</span>
               </div>
 
               <div className="flex items-baseline justify-between gap-4 mb-4">
-                <h3 id="pdp-title" className="font-display text-4xl tracking-wide text-[#F5F5F5] leading-none">
+                <h3
+                  id="pdp-title"
+                  className="font-display text-4xl tracking-wide text-[#080808] dark:text-[#F5F5F5] leading-none"
+                >
                   {product.name}
                 </h3>
-                <span className="font-mono text-2xl font-semibold text-[#F5F5F5] tabular-nums shrink-0">
+                <span className="font-mono text-2xl font-semibold text-[#080808] dark:text-[#F5F5F5] tabular-nums shrink-0">
                   ${product.price}.00
                 </span>
               </div>
 
-              <p className="text-sm text-[#A1A1A1] leading-relaxed mb-6">{product.description}</p>
+              <p className="text-sm text-[#525252] dark:text-[#A1A1A1] leading-relaxed mb-6">{product.description}</p>
 
               <div className="mb-6">
-                <div className="flex items-center justify-between mb-2.5">
-                  <span className="text-xs font-mono text-[#F5F5F5]">
-                    SIZE — <span className="text-[#A1A1A1]">{product.fitProfile}</span>
+                <div className="mb-2.5">
+                  <span className="text-xs font-mono text-[#080808] dark:text-[#F5F5F5] font-semibold">
+                    SIZE — <span className="text-[#525252] dark:text-[#A1A1A1] font-normal">{product.fitProfile}</span>
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenFitFinder();
-                    }}
-                    className="inline-flex items-center gap-1.5 text-xs font-mono text-[#FF2323] hover:underline cursor-pointer"
-                  >
-                    <Ruler className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Fit Calculator</span>
-                  </button>
                 </div>
 
                 <div className="flex flex-wrap gap-2 mb-4">
@@ -215,7 +205,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         className={`min-w-[48px] px-4 py-2.5 text-sm font-mono border transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#FF2323] text-[#F5F5F5] border-[#FF2323] font-semibold'
-                            : 'bg-[#141414] text-[#F5F5F5] border-white/12 hover:border-white/30'
+                            : 'bg-[#FFFFFF] dark:bg-[#141414] text-[#080808] dark:text-[#F5F5F5] border-black/15 dark:border-white/12 hover:border-black/40 dark:hover:border-white/30'
                         }`}
                       >
                         {m.size}
@@ -224,9 +214,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   })}
                 </div>
 
-                <div className="p-4 bg-[#111111] border-t border-white/10">
+                <div className="p-4 bg-[#EAEAEA] dark:bg-[#111111] border-t border-black/10 dark:border-white/10">
                   <div className="flex items-center justify-between mb-2.5">
-                    <span className="text-xs font-mono text-[#A1A1A1]">
+                    <span className="text-xs font-mono text-[#525252] dark:text-[#A1A1A1]">
                       DIMENSIONS (SIZE {activeMeasure.size})
                     </span>
                     <div className="flex items-center gap-1 text-[11px] font-mono">
@@ -234,7 +224,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         type="button"
                         onClick={() => setUnit('cm')}
                         className={`px-2 py-0.5 cursor-pointer ${
-                          unit === 'cm' ? 'bg-[#F5F5F5] text-[#080808]' : 'text-[#A1A1A1]'
+                          unit === 'cm'
+                            ? 'bg-[#080808] text-[#F5F5F5] dark:bg-[#F5F5F5] dark:text-[#080808]'
+                            : 'text-[#525252] dark:text-[#A1A1A1]'
                         }`}
                       >
                         CM
@@ -243,7 +235,9 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         type="button"
                         onClick={() => setUnit('in')}
                         className={`px-2 py-0.5 cursor-pointer ${
-                          unit === 'in' ? 'bg-[#F5F5F5] text-[#080808]' : 'text-[#A1A1A1]'
+                          unit === 'in'
+                            ? 'bg-[#080808] text-[#F5F5F5] dark:bg-[#F5F5F5] dark:text-[#080808]'
+                            : 'text-[#525252] dark:text-[#A1A1A1]'
                         }`}
                       >
                         IN
@@ -253,32 +247,34 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                     <div>
-                      <span className="text-[#A1A1A1] block">
+                      <span className="text-[#525252] dark:text-[#A1A1A1] block">
                         {isBottom ? 'Waist' : isCap ? 'Circumference' : 'Chest'}
                       </span>
-                      <span className="font-mono text-[#F5F5F5] font-medium tabular-nums">
+                      <span className="font-mono text-[#080808] dark:text-[#F5F5F5] font-medium tabular-nums">
                         {formatMetric(activeMeasure.chestCm)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#A1A1A1] block">{isCap ? 'Crown Depth' : 'Length'}</span>
-                      <span className="font-mono text-[#F5F5F5] font-medium tabular-nums">
+                      <span className="text-[#525252] dark:text-[#A1A1A1] block">
+                        {isCap ? 'Crown Depth' : 'Length'}
+                      </span>
+                      <span className="font-mono text-[#080808] dark:text-[#F5F5F5] font-medium tabular-nums">
                         {formatMetric(activeMeasure.lengthCm)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#A1A1A1] block">
+                      <span className="text-[#525252] dark:text-[#A1A1A1] block">
                         {isBottom ? 'Thigh' : isCap ? 'Brim' : 'Shoulder'}
                       </span>
-                      <span className="font-mono text-[#F5F5F5] font-medium tabular-nums">
+                      <span className="font-mono text-[#080808] dark:text-[#F5F5F5] font-medium tabular-nums">
                         {formatMetric(activeMeasure.shoulderCm)}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#A1A1A1] block">
+                      <span className="text-[#525252] dark:text-[#A1A1A1] block">
                         {isBottom ? 'Inseam' : isCap ? 'Max Strap' : 'Sleeve'}
                       </span>
-                      <span className="font-mono text-[#F5F5F5] font-medium tabular-nums">
+                      <span className="font-mono text-[#080808] dark:text-[#F5F5F5] font-medium tabular-nums">
                         {formatMetric(activeMeasure.sleeveOrInseamCm)}
                       </span>
                     </div>
@@ -296,16 +292,16 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 {justAdded ? (
                   <>
                     <Check className="w-4 h-4" aria-hidden="true" />
-                    <span>Added Size {selectedSize} to Bag</span>
+                    <span>Added Size {selectedSize} to Cart</span>
                   </>
                 ) : (
                   <span>
-                    Add to Bag — Size {selectedSize} · ${product.price}.00
+                    Add to Cart — Size {selectedSize} · ${product.price}.00
                   </span>
                 )}
               </button>
 
-              <div className="flex items-center justify-between text-xs text-[#A1A1A1] pt-1">
+              <div className="flex items-center justify-between text-xs text-[#525252] dark:text-[#A1A1A1] pt-1">
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#FF2323]" aria-hidden="true" />
                   14-Day Unworn Returns
