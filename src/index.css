@@ -2,15 +2,15 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Bebas Neue", sans-serif;
+  --font-display: "Syne", sans-serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-obsidian: #080808;
-  --color-carbon: #141414;
-  --color-racing: #FF2323;
-  --color-offwhite: #F5F5F5;
-  --color-muted: #A1A1A1;
+  --color-obsidian: #0b0b0c;
+  --color-pane: #141416;
+  --color-racing: #00ff66;
+  --color-offwhite: #ffffff;
+  --color-muted: #9ca3af;
 }
 
 @layer base {
@@ -20,12 +20,21 @@
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
