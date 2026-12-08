@@ -1,4 +1,4 @@
-import { RefObject, useCallback, useEffect, useRef } from 'react';
+import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import {
   useMotionValue,
   useMotionValueEvent,
@@ -17,10 +17,12 @@ interface UseMomentumScrollOptions {
   dragThresholdPx?: number;
   /** Spring stiffness for fluid inertial coasting and button step scrolling. */
   stiffness?: number;
-  /** Spring damping controlling how softly the momentum settles. */
+  /** Baseline spring damping before applying friction. */
   damping?: number;
-  /** Spring mass for weighted, native-feeling inertia. */
+  /** Spring mass for weighted, luxury inertia. */
   mass?: number;
+  /** Surface friction multiplier (> 1 brakes harder for a heavier, weighted stop). */
+  friction?: number;
 }
 
 export function useMomentumScroll(
@@ -28,12 +30,15 @@ export function useMomentumScroll(
   options: UseMomentumScrollOptions = {}
 ) {
   const {
-    momentumFactor = 0.34,
+    momentumFactor = 0.3,
     dragThresholdPx = 8,
-    stiffness = 140,
-    damping = 24,
-    mass = 0.45,
+    stiffness = 185,
+    damping = 30,
+    mass = 0.85,
+    friction = 1.25,
   } = options;
+
+  const effectiveDamping = Math.max(12, damping * friction);
 
   const isDraggingRef = useRef(false);
   const isSpringActiveRef = useRef(false);
@@ -43,13 +48,15 @@ export function useMomentumScroll(
   const targetLeftRef = useRef(0);
   const draggedDistanceRef = useRef(0);
   const samplesRef = useRef<VelocitySample[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
 
   const scrollTargetMV = useMotionValue(0);
   const scrollSpring = useSpring(scrollTargetMV, {
     stiffness,
-    damping,
+    damping: effectiveDamping,
     mass,
-    restDelta: 0.5,
+    restDelta: 0.4,
+    restSpeed: 0.5,
   });
 
   const stopMomentum = useCallback(() => {
@@ -66,7 +73,7 @@ export function useMomentumScroll(
     const el = railRef.current;
     if (!el) return;
     el.scrollLeft = latest;
-    if (Math.abs(latest - targetLeftRef.current) < 0.75) {
+    if (Math.abs(latest - targetLeftRef.current) < 0.6) {
       el.scrollLeft = targetLeftRef.current;
       isSpringActiveRef.current = false;
     }
@@ -97,7 +104,7 @@ export function useMomentumScroll(
     if (!el) return;
 
     const now = performance.now();
-    const samples = samplesRef.current.filter((s) => now - s.t <= 120);
+    const samples = samplesRef.current.filter((s) => now - s.t <= 105);
     samplesRef.current = [];
 
     if (samples.length < 2) return;
@@ -108,11 +115,17 @@ export function useMomentumScroll(
     if (dtSeconds <= 0.004) return;
 
     const velocityPxPerSec = (last.x - first.x) / dtSeconds;
-    if (Math.abs(velocityPxPerSec) < 85) return;
+    if (Math.abs(velocityPxPerSec) < 95) return;
 
-    const throwDelta = -velocityPxPerSec * momentumFactor;
+    // Aggressive non-linear deceleration curve damped by surface friction
+    const clampedSpeed = Math.min(2800, Math.abs(velocityPxPerSec));
+    const speedRatio = clampedSpeed / 2800;
+    const curvedTravel = Math.pow(speedRatio, 0.78) * 2800;
+    const effectiveThrow = momentumFactor / Math.max(0.45, friction);
+    const throwDelta = -Math.sign(velocityPxPerSec) * curvedTravel * effectiveThrow;
+
     animateScrollTo(el.scrollLeft + throwDelta);
-  }, [animateScrollTo, momentumFactor, railRef]);
+  }, [animateScrollTo, friction, momentumFactor, railRef]);
 
   // Axis-locked mobile touch handler: preserves native vertical scroll while applying unified spring inertia horizontally
   useEffect(() => {
@@ -156,9 +169,11 @@ export function useMomentumScroll(
         if (Math.abs(dy) >= Math.abs(dx)) {
           touchAxis = 'vertical';
           touchActive = false;
+          setIsDragging(false);
           return;
         }
         touchAxis = 'horizontal';
+        setIsDragging(true);
       }
 
       if (touchAxis === 'horizontal') {
@@ -188,6 +203,7 @@ export function useMomentumScroll(
       touchActive = false;
       touchId = null;
       touchAxis = 'pending';
+      setIsDragging(false);
 
       if (wasHorizontal) {
         launchInertiaFromSamples();
@@ -203,6 +219,7 @@ export function useMomentumScroll(
 
     return () => {
       isSpringActiveRef.current = false;
+      setIsDragging(false);
       el.removeEventListener('touchstart', handleTouchStart);
       el.removeEventListener('touchmove', handleTouchMove);
       el.removeEventListener('touchend', handleTouchEnd);
@@ -233,6 +250,7 @@ export function useMomentumScroll(
       if (e.button !== 0) return;
 
       isDraggingRef.current = true;
+      setIsDragging(true);
       activePointerIdRef.current = e.pointerId;
       startXRef.current = e.clientX;
       scrollStartRef.current = el.scrollLeft;
@@ -279,6 +297,7 @@ export function useMomentumScroll(
       if (!isDraggingRef.current || e.pointerId !== activePointerIdRef.current) return;
       const el = railRef.current;
       isDraggingRef.current = false;
+      setIsDragging(false);
       activePointerIdRef.current = null;
 
       if (el?.hasPointerCapture?.(e.pointerId)) {
@@ -317,6 +336,7 @@ export function useMomentumScroll(
       onWheel: stopMomentum,
       onClickCapture,
     },
+    isDragging,
     scrollSpring,
     scrollByStep,
     animateScrollTo,

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { HERO_SLIDES, ProductCategory } from '../data/catalog';
+import { useImageLoader } from '../hooks/useImageLoader';
 
 interface CampaignSliderProps {
   onShopCollection: (category: 'All' | ProductCategory) => void;
@@ -41,6 +42,9 @@ export const CampaignSlider: React.FC<CampaignSliderProps> = ({ onShopCollection
   };
 
   const slide = HERO_SLIDES[activeIndex];
+  const upcomingSlide = HERO_SLIDES[(activeIndex + 1) % HERO_SLIDES.length];
+  const { isLoaded } = useImageLoader(slide.image, { preload: true });
+  useImageLoader(upcomingSlide.image, { preload: true });
 
   return (
     <section
@@ -52,6 +56,15 @@ export const CampaignSlider: React.FC<CampaignSliderProps> = ({ onShopCollection
       <div className="max-w-[1440px] mx-auto px-5 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch min-h-[72vh] lg:min-h-[78vh]">
         {/* Left 7 Columns: Soft Rounded Editorial Media Frame */}
         <div className="lg:col-span-7 relative min-h-[50vh] lg:min-h-full rounded-3xl bg-[#17171A] overflow-hidden shadow-lg">
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 bg-[#1B1B20] transition-opacity duration-500 ease-out ${
+              isLoaded ? 'opacity-0' : 'opacity-100'
+            }`}
+          >
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,77,0,0.2),transparent_58%),radial-gradient(circle_at_75%_75%,rgba(255,255,255,0.1),transparent_60%)] blur-xl scale-110 animate-pulse" />
+          </div>
+
           <AnimatePresence mode="wait">
             <motion.img
               key={slide.id}
@@ -60,9 +73,13 @@ export const CampaignSlider: React.FC<CampaignSliderProps> = ({ onShopCollection
               loading={activeIndex === 0 ? 'eager' : 'lazy'}
               decoding="async"
               referrerPolicy="no-referrer"
-              initial={{ opacity: 0.25, scale: 1.06, filter: 'blur(10px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0.25, filter: 'blur(8px)' }}
+              initial={{ opacity: 0, scale: 1.06, filter: 'blur(10px)' }}
+              animate={
+                isLoaded
+                  ? { opacity: 1, scale: 1, filter: 'blur(0px)' }
+                  : { opacity: 0, scale: 1.06, filter: 'blur(10px)' }
+              }
+              exit={{ opacity: 0, filter: 'blur(8px)' }}
               transition={{ duration: 0.75, ease: EASE }}
               className={`absolute inset-0 w-full h-full object-cover ${slide.mobileObjectPos} md:object-center`}
             />

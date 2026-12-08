@@ -13,6 +13,7 @@ import {
 import { CATEGORY_SHOWCASES, CategoryShowcase, ProductCategory } from '../data/catalog';
 import { useMomentumScroll } from '../hooks/useMomentumScroll';
 import { LazyImage } from './LazyImage';
+import { MomentumScrollbar } from './MomentumScrollbar';
 
 interface ImmersiveCollectionsProps {
   onShopCollection: (category: ProductCategory) => void;
@@ -179,12 +180,6 @@ export const ImmersiveCollections: React.FC<ImmersiveCollectionsProps> = ({ onSh
   const [canScrollNext, setCanScrollNext] = useState(true);
 
   const { scrollX, scrollXProgress } = useScroll({ container: railRef });
-  const smoothProgress = useSpring(scrollXProgress, {
-    stiffness: 220,
-    damping: 28,
-    mass: 0.35,
-  });
-  const activeProgress = prefersReducedMotion ? scrollXProgress : smoothProgress;
 
   const pixelVelocity = useVelocity(scrollX);
   const smoothVelocity = useSpring(pixelVelocity, {
@@ -193,14 +188,14 @@ export const ImmersiveCollections: React.FC<ImmersiveCollectionsProps> = ({ onSh
     mass: 0.25,
   });
   const cardSkew = useTransform(smoothVelocity, [-2400, 0, 2400], [2.0, 0, -2.0]);
-  const progressScaleX = useTransform(activeProgress, [0, 1], [0.18, 1]);
 
-  const { railHandlers, scrollByStep, wasDragged } = useMomentumScroll(railRef, {
-    momentumFactor: 0.34,
+  const { railHandlers, isDragging, scrollByStep, wasDragged } = useMomentumScroll(railRef, {
+    momentumFactor: 0.32,
     dragThresholdPx: 8,
-    stiffness: 135,
-    damping: 24,
-    mass: 0.45,
+    stiffness: 180,
+    damping: 30,
+    mass: 0.9,
+    friction: 1.3,
   });
 
   const syncScrollMeta = useCallback(() => {
@@ -287,12 +282,13 @@ export const ImmersiveCollections: React.FC<ImmersiveCollectionsProps> = ({ onSh
       </motion.div>
 
       <div className="max-w-[1440px] mx-auto px-5 lg:px-10 mt-1 lg:mt-2 flex items-center gap-4">
-        <div className="flex-1 h-[3px] rounded-full bg-white/15 overflow-hidden">
-          <motion.div
-            style={{ scaleX: progressScaleX, transformOrigin: 'left center' }}
-            className="h-full w-full rounded-full bg-[#FF4D00]"
-          />
-        </div>
+        <MomentumScrollbar
+          railRef={railRef}
+          scrollXProgress={scrollXProgress}
+          isDragging={isDragging}
+          tone="dark-surface"
+          className="flex-1"
+        />
         <div className="flex items-center gap-3 font-mono text-xs text-[#A8A7A1] tabular-nums shrink-0">
           <span className="hidden sm:inline text-[#F6F5F0]/80">
             {CATEGORY_SHOWCASES[activeIdx]?.title}

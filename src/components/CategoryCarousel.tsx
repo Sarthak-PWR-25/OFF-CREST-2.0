@@ -13,6 +13,7 @@ import {
 import { CATEGORY_SHOWCASES, CategoryShowcase, ProductCategory } from '../data/catalog';
 import { useMomentumScroll } from '../hooks/useMomentumScroll';
 import { LazyImage } from './LazyImage';
+import { MomentumScrollbar } from './MomentumScrollbar';
 
 interface CategoryCarouselProps {
   onSelectCategory: (category: ProductCategory) => void;
@@ -110,12 +111,6 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({ onSelectCate
   const [canScrollNext, setCanScrollNext] = useState(true);
 
   const { scrollX, scrollXProgress } = useScroll({ container: railRef });
-  const smoothProgress = useSpring(scrollXProgress, {
-    stiffness: 260,
-    damping: 30,
-    mass: 0.35,
-  });
-  const activeProgress = prefersReducedMotion ? scrollXProgress : smoothProgress;
 
   // Pixel-based velocity so momentum lean feels consistent across screen widths
   const pixelVelocity = useVelocity(scrollX);
@@ -125,9 +120,8 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({ onSelectCate
     mass: 0.25,
   });
   const cardSkew = useTransform(smoothVelocity, [-2400, 0, 2400], [2.2, 0, -2.2]);
-  const progressScaleX = useTransform(activeProgress, [0, 1], [0.18, 1]);
 
-  const { railHandlers, scrollByStep, wasDragged } = useMomentumScroll(railRef, {
+  const { railHandlers, isDragging, scrollByStep, wasDragged } = useMomentumScroll(railRef, {
     momentumFactor: 0.32,
     dragThresholdPx: 8,
   });
@@ -208,12 +202,13 @@ export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({ onSelectCate
           ))}
         </div>
 
-        <div className="mt-3 h-[2px] w-full rounded-full bg-[#0E0E10]/10 dark:bg-white/10 overflow-hidden" aria-hidden="true">
-          <motion.div
-            style={{ scaleX: progressScaleX, transformOrigin: 'left center' }}
-            className="h-full w-full rounded-full bg-[#FF4D00]"
-          />
-        </div>
+        <MomentumScrollbar
+          railRef={railRef}
+          scrollXProgress={scrollXProgress}
+          isDragging={isDragging}
+          tone="light-adaptive"
+          className="mt-3"
+        />
       </div>
     </section>
   );

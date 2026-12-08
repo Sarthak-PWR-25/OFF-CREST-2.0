@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
+import { useImageLoader } from '../hooks/useImageLoader';
 
 interface LazyImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   src: string;
   alt: string;
   wrapperClassName?: string;
+  preload?: boolean;
 }
 
 export const LazyImage: React.FC<LazyImageProps> = ({
@@ -14,20 +16,15 @@ export const LazyImage: React.FC<LazyImageProps> = ({
   referrerPolicy = 'no-referrer',
   className = '',
   wrapperClassName = '',
+  preload,
   onLoad,
   onError,
   ...rest
 }) => {
-  const imgRef = useRef<HTMLImageElement | null>(null);
-  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-  const isLoaded = loadedSrc === src;
-
-  useEffect(() => {
-    const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth > 0) {
-      setLoadedSrc(src);
-    }
-  }, [src]);
+  const { imgRef, isLoaded, handleLoad, handleError } = useImageLoader(src, {
+    preload: preload ?? loading === 'eager',
+    referrerPolicy,
+  });
 
   return (
     <span className={`relative block w-full h-full overflow-hidden ${wrapperClassName}`}>
@@ -48,11 +45,11 @@ export const LazyImage: React.FC<LazyImageProps> = ({
         decoding={decoding}
         referrerPolicy={referrerPolicy}
         onLoad={(e) => {
-          setLoadedSrc(src);
+          handleLoad();
           onLoad?.(e);
         }}
         onError={(e) => {
-          setLoadedSrc(src);
+          handleError();
           onError?.(e);
         }}
         className={`w-full h-full object-cover object-center transition-[opacity,filter,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
