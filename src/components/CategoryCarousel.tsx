@@ -1,141 +1,219 @@
-import React, { useRef, useState } from 'react';
+import React, { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight } from 'lucide-react';
-import { CATEGORY_SHOWCASES, ProductCategory } from '../data/catalog';
+import {
+  motion,
+  MotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useVelocity,
+} from 'motion/react';
+import { CATEGORY_SHOWCASES, CategoryShowcase, ProductCategory } from '../data/catalog';
+import { useMomentumScroll } from '../hooks/useMomentumScroll';
+import { LazyImage } from './LazyImage';
 
 interface CategoryCarouselProps {
   onSelectCategory: (category: ProductCategory) => void;
 }
 
+interface CategoryCardProps {
+  cat: CategoryShowcase;
+  railRef: RefObject<HTMLDivElement | null>;
+  cardSkew: MotionValue<number>;
+  prefersReducedMotion: boolean | null;
+  wasDragged: () => boolean;
+  onSelectCategory: (category: ProductCategory) => void;
+}
+
+const CategoryCard: React.FC<CategoryCardProps> = ({
+  cat,
+  railRef,
+  cardSkew,
+  prefersReducedMotion,
+  wasDragged,
+  onSelectCategory,
+}) => {
+  const cardRef = useRef<HTMLButtonElement | null>(null);
+
+  const { scrollXProgress: cardProgress } = useScroll({
+    container: railRef,
+    target: cardRef,
+    axis: 'x',
+    offset: ['start end', 'end start'],
+  });
+
+  const smoothCardProgress = useSpring(cardProgress, {
+    stiffness: 240,
+    damping: 28,
+    mass: 0.35,
+  });
+
+  const activeCardProgress = prefersReducedMotion ? cardProgress : smoothCardProgress;
+  const imageParallax = useTransform(activeCardProgress, [0, 1], ['-6%', '6%']);
+  const cardScale = useTransform(activeCardProgress, [0, 0.5, 1], [0.96, 1, 0.96]);
+
+  return (
+    <button
+      ref={cardRef}
+      type="button"
+      onClick={() => {
+        if (wasDragged()) return;
+        onSelectCategory(cat.id);
+      }}
+      onDragStart={(e) => e.preventDefault()}
+      className="group text-left shrink-0 w-[46vw] sm:w-[30vw] md:w-[23vw] lg:w-[calc((100%-80px)/5)] transition-transform duration-300 ease-out hover:-translate-y-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#FF4D00]"
+    >
+      <motion.div
+        style={
+          prefersReducedMotion
+            ? undefined
+            : { skewX: cardSkew, scale: cardScale, willChange: 'transform' }
+        }
+        className="relative aspect-[3/4] w-full rounded-2xl bg-[#17171A] overflow-hidden shadow-sm group-hover:shadow-[0_20px_40px_-18px_rgba(0,0,0,0.55)] transition-shadow duration-300"
+      >
+        <motion.div
+          style={
+            prefersReducedMotion
+              ? undefined
+              : { x: imageParallax, scale: 1.12, willChange: 'transform' }
+          }
+          className="w-full h-full"
+        >
+          <LazyImage
+            src={cat.image}
+            alt={cat.title}
+            draggable={false}
+            className="group-hover:scale-[1.06]"
+          />
+        </motion.div>
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-[#0E0E10]/75 via-transparent to-transparent group-hover:backdrop-blur-[1.5px] transition-all duration-500 pointer-events-none"
+          aria-hidden="true"
+        />
+        <span className="glass-pill absolute top-3 right-3 p-2.5 rounded-full bg-white/15 border border-white/25 text-[#F6F5F0] group-hover:bg-[#FF4D00] group-hover:border-[#FF4D00] group-hover:text-[#0E0E10] opacity-0 scale-75 blur-[4px] group-hover:opacity-100 group-hover:scale-100 group-hover:blur-none transition-all duration-300">
+          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </span>
+        <span className="absolute bottom-3.5 left-4 font-display font-bold text-2xl tracking-wide uppercase text-[#F6F5F0] leading-none transition-transform duration-300 group-hover:translate-x-1">
+          {cat.title}
+        </span>
+      </motion.div>
+    </button>
+  );
+};
+
 export const CategoryCarousel: React.FC<CategoryCarouselProps> = ({ onSelectCategory }) => {
   const railRef = useRef<HTMLDivElement | null>(null);
-  const isDraggingRef = useRef(false);
-  const startXRef = useRef(0);
-  const scrollStartRef = useRef(0);
-  const draggedDistanceRef = useRef(0);
+  const prefersReducedMotion = useReducedMotion();
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(true);
 
-  const updateScrollButtons = () => {
+  const { scrollX, scrollXProgress } = useScroll({ container: railRef });
+  const smoothProgress = useSpring(scrollXProgress, {
+    stiffness: 260,
+    damping: 30,
+    mass: 0.35,
+  });
+  const activeProgress = prefersReducedMotion ? scrollXProgress : smoothProgress;
+
+  // Pixel-based velocity so momentum lean feels consistent across screen widths
+  const pixelVelocity = useVelocity(scrollX);
+  const smoothVelocity = useSpring(pixelVelocity, {
+    stiffness: 320,
+    damping: 34,
+    mass: 0.25,
+  });
+  const cardSkew = useTransform(smoothVelocity, [-2400, 0, 2400], [2.2, 0, -2.2]);
+  const progressScaleX = useTransform(activeProgress, [0, 1], [0.18, 1]);
+
+  const { railHandlers, scrollByStep, wasDragged } = useMomentumScroll(railRef, {
+    momentumFactor: 0.32,
+    dragThresholdPx: 8,
+  });
+
+  const updateScrollButtons = useCallback(() => {
     const el = railRef.current;
     if (!el) return;
-    setCanScrollPrev(el.scrollLeft > 10);
-    setCanScrollNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 10);
-  };
+    setCanScrollPrev(el.scrollLeft > 8);
+    setCanScrollNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8);
+  }, []);
 
-  const scrollByStep = (dir: -1 | 1) => {
+  useMotionValueEvent(scrollXProgress, 'change', () => {
+    updateScrollButtons();
+  });
+
+  useEffect(() => {
     const el = railRef.current;
     if (!el) return;
-    const step = Math.max(240, Math.round(el.clientWidth * 0.55));
-    el.scrollBy({ left: dir * step, behavior: 'smooth' });
-  };
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    const el = railRef.current;
-    if (!el || e.button !== 0) return;
-    isDraggingRef.current = true;
-    startXRef.current = e.pageX;
-    scrollStartRef.current = el.scrollLeft;
-    draggedDistanceRef.current = 0;
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDraggingRef.current || !railRef.current) return;
-    e.preventDefault();
-    const dx = e.pageX - startXRef.current;
-    draggedDistanceRef.current = Math.abs(dx);
-    railRef.current.scrollLeft = scrollStartRef.current - dx;
-  };
-
-  const stopDrag = () => {
-    isDraggingRef.current = false;
-  };
+    updateScrollButtons();
+    const ro = new ResizeObserver(updateScrollButtons);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [updateScrollButtons]);
 
   return (
     <section
       aria-label="Shop by Category"
-      className="bg-[#FFFFFF] dark:bg-[#141416] border-b border-black/10 dark:border-white/10 transition-colors duration-200"
+      className="py-14 lg:py-20 bg-[#ECEAE2] dark:bg-[#131316] transition-colors duration-300"
     >
-      {/* Variation 6 Tag Row Filter Strip */}
-      <div className="px-5 sm:px-8 py-4 border-b border-black/10 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {CATEGORY_SHOWCASES.map((cat) => (
+      <div className="max-w-[1440px] mx-auto px-5 lg:px-10">
+        <div className="flex items-end justify-between gap-4 mb-8">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#D93800] dark:text-[#FF4D00] font-semibold mb-1.5">
+              Core Silhouettes
+            </p>
+            <h2 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight uppercase text-[#0E0E10] dark:text-[#F6F5F0] leading-none">
+              Shop by Category
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-2">
             <button
-              key={cat.id}
               type="button"
-              onClick={() => onSelectCategory(cat.id)}
-              className="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 border border-black/20 dark:border-white/25 text-[#4B5563] dark:text-white/55 hover:border-[#008F39] dark:hover:border-[#00ff66] hover:text-[#008F39] dark:hover:text-[#00ff66] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              onClick={() => scrollByStep(-1, 0.55)}
+              disabled={!canScrollPrev}
+              aria-label="Scroll categories left"
+              className="btn-interactive coloros-btn-surface p-2.5 rounded-full text-[#0E0E10] dark:text-[#F6F5F0] disabled:opacity-30 hover:bg-[#FF4D00] hover:text-[#0E0E10] cursor-pointer disabled:cursor-default"
             >
-              {cat.title}
+              <ChevronLeft className="w-4 h-4" />
             </button>
+            <button
+              type="button"
+              onClick={() => scrollByStep(1, 0.55)}
+              disabled={!canScrollNext}
+              aria-label="Scroll categories right"
+              className="btn-interactive coloros-btn-surface p-2.5 rounded-full text-[#0E0E10] dark:text-[#F6F5F0] disabled:opacity-30 hover:bg-[#FF4D00] hover:text-[#0E0E10] cursor-pointer disabled:cursor-default"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div
+          ref={railRef}
+          {...railHandlers}
+          className="flex gap-5 overflow-x-auto touch-pan-y overscroll-x-contain pb-3 cursor-grab active:cursor-grabbing select-none no-scrollbar"
+        >
+          {CATEGORY_SHOWCASES.map((cat) => (
+            <CategoryCard
+              key={cat.id}
+              cat={cat}
+              railRef={railRef}
+              cardSkew={cardSkew}
+              prefersReducedMotion={prefersReducedMotion}
+              wasDragged={wasDragged}
+              onSelectCategory={onSelectCategory}
+            />
           ))}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => scrollByStep(-1)}
-            disabled={!canScrollPrev}
-            aria-label="Scroll categories left"
-            className="p-1.5 border border-black/15 dark:border-white/15 text-[#0b0b0c] dark:text-white disabled:opacity-30 hover:border-[#00ff66] transition-colors cursor-pointer disabled:cursor-default"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollByStep(1)}
-            disabled={!canScrollNext}
-            aria-label="Scroll categories right"
-            className="p-1.5 border border-black/15 dark:border-white/15 text-[#0b0b0c] dark:text-white disabled:opacity-30 hover:border-[#00ff66] transition-colors cursor-pointer disabled:cursor-default"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+        <div className="mt-3 h-[2px] w-full rounded-full bg-[#0E0E10]/10 dark:bg-white/10 overflow-hidden" aria-hidden="true">
+          <motion.div
+            style={{ scaleX: progressScaleX, transformOrigin: 'left center' }}
+            className="h-full w-full rounded-full bg-[#FF4D00]"
+          />
         </div>
-      </div>
-
-      {/* Horizontally Scrollable Visual Category Cards */}
-      <div
-        ref={railRef}
-        onScroll={updateScrollButtons}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={stopDrag}
-        onMouseLeave={stopDrag}
-        className="flex gap-px bg-black/10 dark:bg-white/10 overflow-x-auto snap-x snap-mandatory cursor-grab active:cursor-grabbing select-none no-scrollbar"
-      >
-        {CATEGORY_SHOWCASES.map((cat) => (
-          <button
-            key={cat.id}
-            type="button"
-            onClick={() => {
-              if (draggedDistanceRef.current > 8) return;
-              onSelectCategory(cat.id);
-            }}
-            onDragStart={(e) => e.preventDefault()}
-            className="group text-left snap-start shrink-0 w-[44vw] sm:w-[30vw] md:w-[24vw] lg:w-[220px] xl:flex-1 bg-[#FFFFFF] dark:bg-[#141416] hover:bg-[#F4F5F6] dark:hover:bg-[#1c1c1f] p-4 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00ff66]"
-          >
-            <div className="relative aspect-[3/4] w-full bg-[#0b0b0c] overflow-hidden mb-3">
-              <img
-                src={cat.image}
-                alt={cat.title}
-                referrerPolicy="no-referrer"
-                draggable={false}
-                className="w-full h-full object-cover object-center grayscale group-hover:grayscale-0 transition-all duration-400 ease-out group-hover:scale-[1.04]"
-              />
-              <span className="absolute top-2 right-2 p-1.5 bg-[#0b0b0c]/85 text-[#00ff66] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </span>
-            </div>
-
-            <div className="flex items-baseline justify-between gap-2">
-              <h3 className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#0b0b0c] dark:text-white group-hover:text-[#008F39] dark:group-hover:text-[#00ff66] truncate">
-                {cat.title}
-              </h3>
-              <span className="font-mono text-[10px] text-[#6B7280] dark:text-white/40 tabular-nums">
-                {cat.number}
-              </span>
-            </div>
-          </button>
-        ))}
       </div>
     </section>
   );

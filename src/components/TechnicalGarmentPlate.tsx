@@ -49,7 +49,7 @@ export const TechnicalGarmentPlate: React.FC<TechnicalGarmentPlateProps> = ({
         >
           {/* Waistband */}
           <path d="M84 22 H176 L180 38 H80 Z" fill="#181818" stroke="#F5F5F5" strokeWidth="1.5" />
-          <line x1="130" y1="22" x2="130" y2="38" stroke="#00ff66" strokeWidth="1.5" />
+          <line x1="130" y1="22" x2="130" y2="38" stroke="#FF4D00" strokeWidth="1.5" />
           {/* Left & Right Legs */}
           <path
             d="M80 38 L70 112 L75 182 H113 L126 95 L134 95 L147 182 H185 L190 112 L180 38 Z"
@@ -62,13 +62,13 @@ export const TechnicalGarmentPlate: React.FC<TechnicalGarmentPlateProps> = ({
           <path d="M74 114 Q94 120 116 114" stroke="#A1A1A1" strokeWidth="1" strokeDasharray="3 3" />
           <path d="M144 114 Q166 120 186 114" stroke="#A1A1A1" strokeWidth="1" strokeDasharray="3 3" />
           {/* Bellows Cargo Pockets */}
-          <rect x="66" y="74" width="22" height="34" fill="#1A1A1A" stroke="#00ff66" strokeWidth="1.3" />
-          <rect x="172" y="74" width="22" height="34" fill="#1A1A1A" stroke="#00ff66" strokeWidth="1.3" />
+          <rect x="66" y="74" width="22" height="34" fill="#1A1A1A" stroke="#FF4D00" strokeWidth="1.3" />
+          <rect x="172" y="74" width="22" height="34" fill="#1A1A1A" stroke="#FF4D00" strokeWidth="1.3" />
           <line x1="66" y1="84" x2="88" y2="84" stroke="#F5F5F5" strokeWidth="1" />
           <line x1="172" y1="84" x2="194" y2="84" stroke="#F5F5F5" strokeWidth="1" />
           {/* Drawcord Hem Markers */}
-          <line x1="75" y1="175" x2="113" y2="175" stroke="#00ff66" strokeWidth="1.2" />
-          <line x1="147" y1="175" x2="185" y2="175" stroke="#00ff66" strokeWidth="1.2" />
+          <line x1="75" y1="175" x2="113" y2="175" stroke="#FF4D00" strokeWidth="1.2" />
+          <line x1="147" y1="175" x2="185" y2="175" stroke="#FF4D00" strokeWidth="1.2" />
           {/* Dimension Guide Line */}
           <line x1="212" y1="24" x2="212" y2="182" stroke="#A1A1A1" strokeWidth="0.8" strokeDasharray="2 2" />
           <line x1="208" y1="24" x2="216" y2="24" stroke="#A1A1A1" strokeWidth="0.8" />
@@ -96,7 +96,7 @@ export const TechnicalGarmentPlate: React.FC<TechnicalGarmentPlateProps> = ({
           <path d="M134 44 C122 68 118 90 118 114" stroke="#A1A1A1" strokeWidth="1" strokeDasharray="3 3" />
           <path d="M134 44 C150 68 158 90 158 114" stroke="#A1A1A1" strokeWidth="1" strokeDasharray="3 3" />
           {/* Top Button */}
-          <rect x="129" y="39" width="10" height="5" rx="2" fill="#00ff66" />
+          <rect x="129" y="39" width="10" height="5" rx="2" fill="#FF4D00" />
           {/* Curved Visor */}
           <path
             d="M52 118 C82 106 138 106 198 114 C162 128 96 134 52 118 Z"
@@ -106,10 +106,10 @@ export const TechnicalGarmentPlate: React.FC<TechnicalGarmentPlateProps> = ({
             strokeLinejoin="round"
           />
           {/* Crimson Chain-Stitch Emblem Box */}
-          <path d="M104 76 L116 70 L128 76 L124 90 L108 90 Z" stroke="#00ff66" strokeWidth="1.6" fill="none" />
+          <path d="M104 76 L116 70 L128 76 L124 90 L108 90 Z" stroke="#FF4D00" strokeWidth="1.6" fill="none" />
           <line x1="109" y1="81" x2="123" y2="81" stroke="#F5F5F5" strokeWidth="1.2" />
           {/* Visor Stitch Arc */}
-          <path d="M68 118 C100 112 138 112 174 116" stroke="#00ff66" strokeWidth="1" strokeDasharray="2 2" />
+          <path d="M68 118 C100 112 138 112 174 116" stroke="#FF4D00" strokeWidth="1" strokeDasharray="2 2" />
         </svg>
       )}
 
@@ -131,11 +131,11 @@ export const TechnicalGarmentPlate: React.FC<TechnicalGarmentPlateProps> = ({
             strokeLinejoin="round"
           />
           {/* Rib Collar */}
-          <path d="M94 30 Q130 52 166 30" stroke="#00ff66" strokeWidth="1.5" />
+          <path d="M94 30 Q130 52 166 30" stroke="#FF4D00" strokeWidth="1.5" />
           {/* Chest Measurement Callout */}
-          <line x1="76" y1="92" x2="184" y2="92" stroke="#00ff66" strokeWidth="1" strokeDasharray="3 3" />
-          <line x1="76" y1="87" x2="76" y2="97" stroke="#00ff66" strokeWidth="1" />
-          <line x1="184" y1="87" x2="184" y2="97" stroke="#00ff66" strokeWidth="1" />
+          <line x1="76" y1="92" x2="184" y2="92" stroke="#FF4D00" strokeWidth="1" strokeDasharray="3 3" />
+          <line x1="76" y1="87" x2="76" y2="97" stroke="#FF4D00" strokeWidth="1" />
+          <line x1="184" y1="87" x2="184" y2="97" stroke="#FF4D00" strokeWidth="1" />
           {/* Center Length Callout */}
           <line x1="130" y1="42" x2="130" y2="172" stroke="#A1A1A1" strokeWidth="0.9" strokeDasharray="2 3" />
         </svg>

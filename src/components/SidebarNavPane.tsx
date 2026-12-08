@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { CATEGORY_SHOWCASES, ProductCategory } from '../data/catalog';
-import { SupportTab } from './SizingAndSupportSection';
 
 interface SidebarNavPaneProps {
   activeCategory: 'All' | ProductCategory;
   onNavigateSection: (sectionId: string) => void;
   onSelectCategory: (category: 'All' | ProductCategory) => void;
-  onJumpToSupport: (tab: SupportTab) => void;
+  onJumpToSupport: () => void;
 }
 
 export const SidebarNavPane: React.FC<SidebarNavPaneProps> = ({
@@ -48,7 +47,7 @@ export const SidebarNavPane: React.FC<SidebarNavPaneProps> = ({
             { num: '02', label: 'All Products', action: () => onSelectCategory('All') },
             { num: '03', label: 'Collections', action: () => onNavigateSection('collections') },
             { num: '04', label: 'Lookbook', action: () => onNavigateSection('lookbook') },
-            { num: '05', label: 'Order Tracking', action: () => onJumpToSupport('tracker') },
+            { num: '05', label: 'Client Care', action: () => onJumpToSupport() },
             { num: '06', label: 'Brand Story', action: () => onNavigateSection('about') },
           ].map((item) => (
             <li key={item.num}>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CAMPAIGN_IMAGES, ProductCategory } from '../data/catalog';
+import { LazyImage } from './LazyImage';
 
 interface EditorialBannerProps {
   onShopCategory: (category: ProductCategory) => void;
@@ -12,11 +13,10 @@ export const EditorialBanner: React.FC<EditorialBannerProps> = ({ onShopCategory
       aria-label="Editorial Outerwear Campaign"
       className="relative w-full min-h-[540px] lg:min-h-[640px] bg-[#080808] overflow-hidden flex items-end"
     >
-      <img
+      <LazyImage
         src={CAMPAIGN_IMAGES.heroStudio}
         alt="OFF CREST studio editorial showcasing structured Gridline Canvas Pit Work Jacket"
-        referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover object-center"
+        wrapperClassName="!absolute inset-0"
       />
       <div
         className="absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-[#080808]/35 to-transparent pointer-events-none"

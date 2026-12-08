@@ -1,53 +1,77 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { Check } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   PRODUCTS,
-  SEED_ORDERS,
   GarmentSize,
-  OrderRecord,
   Product,
   ProductCategory,
 } from './data/catalog';
 import { Header } from './components/Header';
-import { SidebarNavPane } from './components/SidebarNavPane';
-import { StatsManifestoPane } from './components/StatsManifestoPane';
-import { CategoryCarousel } from './components/CategoryCarousel';
 import { CampaignSlider } from './components/CampaignSlider';
+import { CategoryCarousel } from './components/CategoryCarousel';
 import { ProductRail } from './components/ProductRail';
 import { VideoCampaign } from './components/VideoCampaign';
 import { ImmersiveCollections } from './components/ImmersiveCollections';
 import { FeaturedProducts } from './components/FeaturedProducts';
 import { CollectionSection } from './components/CollectionSection';
 import { FashionLookbook } from './components/FashionLookbook';
-import { StoryAndDropSection } from './components/StoryAndDropSection';
-import { SizingAndSupportSection, SupportTab } from './components/SizingAndSupportSection';
+import { SizingAndSupportSection } from './components/SizingAndSupportSection';
 import { NewsletterSection } from './components/NewsletterSection';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer, CartItem } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 
-export default function App() {
-  const mainScrollRef = useRef<HTMLElement | null>(null);
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (callback: () => void) => {
+    ready: Promise<void>;
+    finished: Promise<void>;
+  };
+};
 
+export default function App() {
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [orders, setOrders] = useState<OrderRecord[]>(SEED_ORDERS);
-  const [supportTab, setSupportTab] = useState<SupportTab>('matrix');
-  const [highlightedOrderNumber, setHighlightedOrderNumber] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<'All' | ProductCategory>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const themeTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, []);
+  const toggleTheme = useCallback(
+    (_event?: React.MouseEvent<HTMLButtonElement>) => {
+      const nextTheme: 'dark' | 'light' = theme === 'dark' ? 'light' : 'dark';
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const doc = document as DocumentWithViewTransition;
+
+      if (prefersReducedMotion || typeof doc.startViewTransition !== 'function') {
+        if (!prefersReducedMotion) {
+          document.documentElement.classList.add('theme-transitioning');
+          if (themeTimerRef.current) window.clearTimeout(themeTimerRef.current);
+          themeTimerRef.current = window.setTimeout(() => {
+            document.documentElement.classList.remove('theme-transitioning');
+          }, 640);
+        }
+        setTheme(nextTheme);
+        return;
+      }
+
+      doc.startViewTransition(() => {
+        flushSync(() => {
+          setTheme(nextTheme);
+        });
+        document.documentElement.classList.toggle('dark', nextTheme === 'dark');
+      });
+    },
+    [theme]
+  );
 
   const showToast = useCallback((message: string) => {
     setToastMessage(message);
@@ -57,30 +81,13 @@ export default function App() {
   }, []);
 
   const scrollToSection = useCallback((sectionId: string) => {
-    const container = mainScrollRef.current;
-    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
-
-    if (sectionId === 'center-top') {
-      if (isDesktop && container) {
-        container.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+    if (sectionId === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-
-    const target = document.getElementById(sectionId);
-    if (!target) return;
-
-    if (isDesktop && container) {
-      const containerTop = container.getBoundingClientRect().top;
-      const targetTop = target.getBoundingClientRect().top;
-      container.scrollTo({
-        top: container.scrollTop + (targetTop - containerTop),
-        behavior: 'smooth',
-      });
-    } else {
-      target.scrollIntoView({ behavior: 'smooth' });
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
     }
   }, []);
 
@@ -145,54 +152,34 @@ export default function App() {
     setCartItems((prev) => prev.filter((item) => !(item.product.id === productId && item.size === size)));
   }, []);
 
-  const handleOrderComplete = useCallback((newOrder: OrderRecord) => {
-    setOrders((prev) => [newOrder, ...prev]);
+  const handleOrderComplete = useCallback(() => {
     setCartItems([]);
   }, []);
 
-  const jumpToSupport = useCallback(
-    (tab: SupportTab) => {
-      setSupportTab(tab);
-      scrollToSection('sizing');
-    },
-    [scrollToSection]
-  );
+  const jumpToSupport = useCallback(() => {
+    scrollToSection('support');
+  }, [scrollToSection]);
 
   const newArrivals = PRODUCTS.filter((p) => p.isNewArrival);
   const totalBagCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-  const totalBagSubtotal = cartItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
   return (
     <div
       id="top"
-      className="min-h-screen lg:h-screen lg:overflow-hidden p-2 bg-[#F4F5F6] text-[#0b0b0c] dark:bg-[#0b0b0c] dark:text-white grid grid-cols-1 lg:grid-cols-[260px_1fr] xl:grid-cols-[260px_1fr_290px] lg:grid-rows-[auto_1fr_auto] gap-2 transition-colors duration-200"
+      className="min-h-screen bg-[#F6F5F0] text-[#0E0E10] dark:bg-[#0E0E10] dark:text-[#F6F5F0] flex flex-col transition-colors duration-200"
     >
-      {/* Top Framed Header Pane */}
       <Header
         cartCount={totalBagCount}
         onOpenCart={() => setCartOpen(true)}
         onSearchSubmit={handleHeaderSearch}
         onSelectCategory={handleShopCategory}
         onJumpToSupport={jumpToSupport}
-        onNavigateHome={() => scrollToSection('center-top')}
+        onNavigateHome={() => scrollToSection('top')}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
 
-      {/* Left Framed Navigation + Dispatch Pane (Desktop) */}
-      <SidebarNavPane
-        activeCategory={activeCategory}
-        onNavigateSection={scrollToSection}
-        onSelectCategory={handleShopCategory}
-        onJumpToSupport={jumpToSupport}
-      />
-
-      {/* Center Scrollable Storefront Pane */}
-      <main
-        ref={mainScrollRef}
-        id="center-top"
-        className="bg-[#FFFFFF] dark:bg-[#141416] border border-black/10 dark:border-white/10 lg:overflow-y-auto no-scrollbar min-w-0"
-      >
+      <main className="flex-1">
         <CampaignSlider onShopCollection={handleShopCategory} />
 
         <CategoryCarousel onSelectCategory={handleShopCategory} />
@@ -208,6 +195,12 @@ export default function App() {
           onViewAll={() => handleShopCategory('All')}
         />
 
+        <VideoCampaign onShopCollection={handleShopCategory} />
+
+        <ImmersiveCollections onShopCollection={handleShopCategory} />
+
+        <FeaturedProducts products={PRODUCTS} onSelectProduct={setSelectedProduct} />
+
         <CollectionSection
           products={PRODUCTS}
           activeCategory={activeCategory}
@@ -220,36 +213,13 @@ export default function App() {
           onQuickAdd={handleAddToBag}
         />
 
-        <VideoCampaign onShopCollection={handleShopCategory} />
-
-        <ImmersiveCollections onShopCollection={handleShopCategory} />
-
-        <FeaturedProducts products={PRODUCTS} onSelectProduct={setSelectedProduct} />
-
         <FashionLookbook products={PRODUCTS} onSelectProduct={setSelectedProduct} />
 
-        <StoryAndDropSection />
-
-        <SizingAndSupportSection
-          activeTab={supportTab}
-          onTabChange={setSupportTab}
-          products={PRODUCTS}
-          orders={orders}
-          highlightedOrderNumber={highlightedOrderNumber}
-        />
+        <SizingAndSupportSection />
 
         <NewsletterSection />
       </main>
 
-      {/* Right Framed Manifesto, Stats & Size Matrix Pane (Desktop XL) */}
-      <StatsManifestoPane
-        cartCount={totalBagCount}
-        cartSubtotal={totalBagSubtotal}
-        onOpenCart={() => setCartOpen(true)}
-        onJumpToSupport={jumpToSupport}
-      />
-
-      {/* Bottom Framed Footer Pane */}
       <Footer onJumpToSupport={jumpToSupport} />
 
       <ProductDetailModal
@@ -267,30 +237,32 @@ export default function App() {
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveItem}
         onOrderComplete={handleOrderComplete}
-        onTrackNewOrder={(orderNum) => {
-          setHighlightedOrderNumber(orderNum);
-          jumpToSupport('tracker');
-        }}
       />
 
-      {/* Non-intrusive Add-to-Bag / Wishlist Toast */}
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-3 px-4 py-3 bg-[#FFFFFF] dark:bg-[#141416] border border-[#008F39] dark:border-[#00ff66] font-mono text-xs text-[#0b0b0c] dark:text-white shadow-xl"
-        >
-          <Check className="w-4 h-4 text-[#008F39] dark:text-[#00ff66] shrink-0" aria-hidden="true" />
-          <span>{toastMessage}</span>
-          <button
-            type="button"
-            onClick={() => setCartOpen(true)}
-            className="ml-2 text-[11px] uppercase tracking-[0.14em] font-bold text-[#008F39] dark:text-[#00ff66] hover:underline cursor-pointer"
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            key={toastMessage}
+            initial={{ opacity: 0, y: 14, filter: 'blur(8px)', scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)', scale: 1 }}
+            exit={{ opacity: 0, y: 10, filter: 'blur(8px)', scale: 0.96 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            role="status"
+            aria-live="polite"
+            className="coloros-panel fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-[22px] text-sm text-[#0E0E10] dark:text-[#F6F5F0]"
           >
-            Open Bag
-          </button>
-        </div>
-      )}
+            <Check className="w-4 h-4 text-[#FF4D00] shrink-0" aria-hidden="true" />
+            <span>{toastMessage}</span>
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="btn-interactive coloros-btn-primary ml-1 px-4 py-1.5 rounded-full text-xs uppercase tracking-[0.12em] font-bold cursor-pointer"
+            >
+              Open Bag
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

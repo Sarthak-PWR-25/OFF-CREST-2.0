@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { ArrowRight, ShoppingBag } from 'lucide-react';
 import { GarmentSize, PRODUCTS, formatINR } from '../data/catalog';
-import { SupportTab } from './SizingAndSupportSection';
 
 interface StatsManifestoPaneProps {
   cartCount: number;
   cartSubtotal: number;
   onOpenCart: () => void;
-  onJumpToSupport: (tab: SupportTab) => void;
+  onJumpToSupport: () => void;
 }
 
 export const StatsManifestoPane: React.FC<StatsManifestoPaneProps> = ({
@@ -106,10 +105,10 @@ export const StatsManifestoPane: React.FC<StatsManifestoPaneProps> = ({
 
           <button
             type="button"
-            onClick={() => onJumpToSupport('matrix')}
+            onClick={() => onJumpToSupport()}
             className="mt-3 inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#4B5563] dark:text-white/55 hover:text-[#008F39] dark:hover:text-[#00ff66] transition-colors cursor-pointer"
           >
-            <span>Full Size &amp; Tracking Hub</span>
+            <span>Client Care &amp; Support</span>
             <ArrowRight className="w-3 h-3" aria-hidden="true" />
           </button>
         </div>
